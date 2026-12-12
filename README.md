@@ -8,7 +8,7 @@
 A flexible, customizable, and accessible stepper component for Angular 21+. Perfect for multi-step forms, wizards, and guided user experiences with a focus on developer experience and modern standards.
 
 > [!IMPORTANT]
-> Version `22.12.3` targets **Angular 22** and uses the **Signals** architecture shared across `ng-hub-ui`.
+> Version `22.13.0` targets **Angular 22** and uses the **Signals** architecture shared across `ng-hub-ui`.
 
 ## Documentation and Live Examples
 
@@ -321,6 +321,8 @@ nothing left to refuse. It is the same contract `ng-hub-ui-portal` gives `before
 | `truncateTitles` | `boolean` | `false` | Clips each rail title to `--hub-stepper-nav-title-max-width` (default `12rem`) and reveals the full text as a tooltip when it overflows. |
 | `railLabel` | `string` | `'Steps'` | Accessible name of the step rail tablist. |
 | `nav` | `'pills' \| 'track'` | `'pills'` | Which rail to draw. `'track'` paints the inline variant and gates a forward jump on the steps in between being in order. |
+| `showControls` | `boolean` | `true` | Renders the built-in previous / next / submit row. Set it to `false` when the steps bring their own buttons: the row is removed from the DOM, projected `previousButton` / `nextButton` / `submitButton` included. |
+| `railReadonly` | `boolean` | `false` | With `nav="track"`, draws the rail as a progress indicator: markers are plain elements with no tab stop, click or hover affordance, and the rail drops its `tablist` role. Ignored by the pills rail. |
 | `inOrderLabel` | `string \| null` | `null` | Overrides the status a screen reader hears on a ticked track marker. While `null`, the translated `IN_ORDER` label is used. |
 | `beforeStepChange` | `StepperStepChangeGuard \| null` | `null` | Consulted before the active step changes, while the stepper is still on the step being left. Returning `false`, a promise resolving to `false`, or a promise that rejects cancels the move. |
 | `options` | `StepperOptions` | `{}` | Visual and layout configuration. |

@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [22.13.0] - 2026-12-12
+
+### Added
+
+- **`showControls` removes the built-in controls row.** A wizard whose steps bring their own buttons
+  no longer has to project empty hidden `previousButton` / `nextButton` / `submitButton` or veto the
+  move with `beforeStepChange`. With `[showControls]="false"` the row is not rendered at all.
+  Defaults to `true`.
+- **`railReadonly` makes the track rail a progress indicator.** With `nav="track"` the markers
+  become plain elements: no button, no tab stop, no click, no pointer cursor, and the rail and the
+  content panel drop their `tablist` / `tabpanel` roles, since a tab that cannot be activated would
+  mislead assistive technology. The current step still carries `aria-current="step"`. Defaults to
+  `false`; the pills rail ignores it.
+
+### Changed
+
+- **A narrow track keeps only the current label.** When the stepper is 30rem wide or less (a
+  container query on the host, so a narrow column counts as much as a phone), the track hides every
+  title but the current one and tightens the connectors, so it fits without the horizontal scroll it
+  had. The hidden titles are clipped, not removed, so a screen reader still names each marker.
+
+### Fixed
+
+- **The current step no longer looks completed in the track.** A step counts as in order the moment
+  it is visited, so the step the user was working on got the tick, the "in order" status and a filled
+  connector before they had left it. The track now paints those only for a step that is in order
+  and is not the current one. `isInOrder` and the forward-jump rule are unchanged.
+
 ## [22.12.3] - 2026-11-04
 
 ### Fixed

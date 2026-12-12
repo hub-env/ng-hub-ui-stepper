@@ -22,6 +22,10 @@ The public surface is two components, `hub-stepper` and `hub-step`, five directi
 |                   | Forward jump gated on the steps in between (`isReachable(index)`)                                                |       ✅        |
 |                   | `isInOrder(index)` and `isReachable(index)` read from a template reference                                       |       ✅        |
 |                   | `beforeStepChange` gate — sync, promise, or promise rejection cancels the move                                   |       ✅        |
+|                   | Steps bring their own buttons: built-in controls row removed (`showControls`)                                    |       ✅        |
+|                   | Track rail as a read-only progress indicator (`railReadonly`), without the `tablist` role                        |       ✅        |
+|                   | Narrow track (30rem or less) keeps only the current label                                                        |       ❌        |
+|                   | Current step never marked completed in the track                                                                 |       ✅        |
 | **Labels**        | `backLabel` / `continueLabel` / `submitLabel` per-instance overrides                                             |       ✅        |
 |                   | Fallback to the translated `BACK` / `CONTINUE` / `SUBMIT` labels                                                 |       ✅        |
 |                   | `inOrderLabel` override for the track status text                                                                |       ❌        |

@@ -21,9 +21,9 @@
 >
 	<div
 		class="hub-stepper__content-panel stepper__content-panel"
-		role="tabpanel"
+		[attr.role]="trackReadonly() ? null : 'tabpanel'"
 		[id]="panelId(currentIndex())"
-		[attr.aria-labelledby]="tabId(currentIndex())"
+		[attr.aria-labelledby]="trackReadonly() ? null : tabId(currentIndex())"
 		(animationend)="onContentAnimationEnd($event)"
 	>
 		<ng-container [ngTemplateOutlet]="currentStep?.innerTemplate()"></ng-container>
@@ -32,56 +32,58 @@
 <!--end::Content-->
 
 <!--begin::Controls-->
-<div class="hub-stepper__controls stepper__controls">
-	@if (currentIndex() > 0) {
-		<ng-content select="button[previousButton]"></ng-content>
-		@if (!previousButton()) {
-			<button
-				class="hub-stepper__button hub-stepper__button--back stepper__button stepper__button--back"
-				(click)="goToPrevious()"
-				[disabled]="!canNavigateTo(currentIndex() - 1)"
-			>
-				@if (isRtl()) {
-					<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8594;</span>
-				} @else {
-					<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8592;</span>
-				}
-				{{ backLabel() ?? ('BACK' | translate | ucfirst) }}
-			</button>
+@if (showControls()) {
+	<div class="hub-stepper__controls stepper__controls">
+		@if (currentIndex() > 0) {
+			<ng-content select="button[previousButton]"></ng-content>
+			@if (!previousButton()) {
+				<button
+					class="hub-stepper__button hub-stepper__button--back stepper__button stepper__button--back"
+					(click)="goToPrevious()"
+					[disabled]="!canNavigateTo(currentIndex() - 1)"
+				>
+					@if (isRtl()) {
+						<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8594;</span>
+					} @else {
+						<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8592;</span>
+					}
+					{{ backLabel() ?? ('BACK' | translate | ucfirst) }}
+				</button>
+			}
 		}
-	}
 
-	@if (currentIndex() < steps().length - 1) {
-		<ng-content select="button[nextButton]"></ng-content>
-		@if (!nextButton()) {
-			<button
-				class="hub-stepper__button hub-stepper__button--next stepper__button stepper__button--next"
-				(click)="goToNext()"
-				[disabled]="!isReachable(currentIndex() + 1)"
-			>
-				{{ continueLabel() ?? ('CONTINUE' | translate | ucfirst) }}
-				@if (isRtl()) {
-					<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8592;</span>
-				} @else {
-					<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8594;</span>
-				}
-			</button>
+		@if (currentIndex() < steps().length - 1) {
+			<ng-content select="button[nextButton]"></ng-content>
+			@if (!nextButton()) {
+				<button
+					class="hub-stepper__button hub-stepper__button--next stepper__button stepper__button--next"
+					(click)="goToNext()"
+					[disabled]="!isReachable(currentIndex() + 1)"
+				>
+					{{ continueLabel() ?? ('CONTINUE' | translate | ucfirst) }}
+					@if (isRtl()) {
+						<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8592;</span>
+					} @else {
+						<span class="hub-stepper__button-icon stepper__button-icon" aria-hidden="true">&#8594;</span>
+					}
+				</button>
+			}
 		}
-	}
 
-	@if (currentIndex() === steps().length - 1) {
-		<ng-content select="button[submitButton]"></ng-content>
-		@if (!submitButton()) {
-			<button
-				class="hub-stepper__button hub-stepper__button--submit stepper__button stepper__button--submit"
-				(click)="complete()"
-				[disabled]="!isValidStepIndex(currentIndex()) || !isInOrder(currentIndex())"
-			>
-				{{ submitLabel() ?? ('SUBMIT' | translate | ucfirst) }}
-			</button>
+		@if (currentIndex() === steps().length - 1) {
+			<ng-content select="button[submitButton]"></ng-content>
+			@if (!submitButton()) {
+				<button
+					class="hub-stepper__button hub-stepper__button--submit stepper__button stepper__button--submit"
+					(click)="complete()"
+					[disabled]="!isValidStepIndex(currentIndex()) || !isInOrder(currentIndex())"
+				>
+					{{ submitLabel() ?? ('SUBMIT' | translate | ucfirst) }}
+				</button>
+			}
 		}
-	}
-</div>
+	</div>
+}
 <!--end::Controls-->
 
 <!-- begin:default-nav -->
@@ -154,60 +156,90 @@
 	 not `canNavigateTo`). A `hubStepTrigger` template is deliberately not consulted here: it was
 	 written against the pill markup, and honouring it would drop the marker the track exists for. -->
 <ng-template #trackNavTpt let-steps="steps" let-currentIndex="currentIndex">
-	<ol class="hub-stepper__track" role="tablist" [attr.aria-orientation]="railOrientation()" [attr.aria-label]="railLabel()">
+	<ol
+		class="hub-stepper__track"
+		[attr.role]="trackReadonly() ? null : 'tablist'"
+		[attr.aria-orientation]="trackReadonly() ? null : railOrientation()"
+		[attr.aria-label]="railLabel()"
+	>
 		@for (step of steps; track $index; let i = $index, isLast = $last) {
-			<li class="hub-stepper__track-item" role="presentation" [class.hub-stepper__track-item--last]="isLast">
-				<button
-					type="button"
-					class="hub-stepper__track-step"
-					role="tab"
-					[id]="tabId(i)"
-					[class.hub-stepper__track-step--current]="currentIndex === i"
-					[class.hub-stepper__track-step--visited]="step.visited()"
-					[class.hub-stepper__track-step--in-order]="isInOrder(i)"
-					[class.hub-stepper__track-step--out-of-order]="step.valid() === false"
-					[attr.aria-selected]="currentIndex === i"
-					[attr.aria-current]="currentIndex === i ? 'step' : null"
-					[attr.aria-controls]="panelId(i)"
-					[attr.aria-disabled]="isReachable(i) ? null : true"
-					[attr.tabindex]="tabIndexFor(i)"
-					[disabled]="!isReachable(i)"
-					(click)="goTo(i)"
-					(keydown)="onRailKeydown($event, i)"
-				>
-					<span class="hub-stepper__track-marker" aria-hidden="true">
-						<span class="hub-stepper__track-number">{{ i + 1 }}</span>
-						@if (isInOrder(i)) {
-							<svg class="hub-stepper__track-tick" viewBox="0 0 16 16" focusable="false">
-								<path
-									d="M3.5 8.5l3 3 6-6"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="2.4"
-									stroke-linecap="round"
-									stroke-linejoin="round"
-								/>
-							</svg>
-						}
-					</span>
-					<span class="hub-stepper__track-title" [hubOverflowTooltip]="step.title() ?? 'Step ' + (i + 1)">{{
-						step.title() ?? 'Step ' + (i + 1)
-					}}</span>
-					@if (isInOrder(i)) {
-						<span class="hub-stepper__track-status">{{
-							inOrderLabel() ?? ('IN_ORDER' | translate | ucfirst)
-						}}</span>
-					}
-				</button>
+			<li
+				class="hub-stepper__track-item"
+				[attr.role]="trackReadonly() ? null : 'presentation'"
+				[class.hub-stepper__track-item--last]="isLast"
+			>
+				@if (trackReadonly()) {
+					<!-- A read-only rail is a progress indicator, not a control: no button, no tab stop. -->
+					<div
+						class="hub-stepper__track-step hub-stepper__track-step--readonly"
+						[class.hub-stepper__track-step--current]="currentIndex === i"
+						[class.hub-stepper__track-step--in-order]="isTrackDone(i)"
+						[attr.aria-current]="currentIndex === i ? 'step' : null"
+					>
+						<ng-container
+							[ngTemplateOutlet]="trackStepBodyTpt"
+							[ngTemplateOutletContext]="{ step: step, i: i }"
+						></ng-container>
+					</div>
+				} @else {
+					<button
+						type="button"
+						class="hub-stepper__track-step"
+						role="tab"
+						[id]="tabId(i)"
+						[class.hub-stepper__track-step--current]="currentIndex === i"
+						[class.hub-stepper__track-step--visited]="step.visited()"
+						[class.hub-stepper__track-step--in-order]="isTrackDone(i)"
+						[class.hub-stepper__track-step--out-of-order]="step.valid() === false"
+						[attr.aria-selected]="currentIndex === i"
+						[attr.aria-current]="currentIndex === i ? 'step' : null"
+						[attr.aria-controls]="panelId(i)"
+						[attr.aria-disabled]="isReachable(i) ? null : true"
+						[attr.tabindex]="tabIndexFor(i)"
+						[disabled]="!isReachable(i)"
+						(click)="goTo(i)"
+						(keydown)="onRailKeydown($event, i)"
+					>
+						<ng-container
+							[ngTemplateOutlet]="trackStepBodyTpt"
+							[ngTemplateOutletContext]="{ step: step, i: i }"
+						></ng-container>
+					</button>
+				}
 				@if (!isLast) {
 					<span
 						class="hub-stepper__track-connector"
-						[class.hub-stepper__track-connector--in-order]="isInOrder(i)"
+						[class.hub-stepper__track-connector--in-order]="isTrackDone(i)"
 						aria-hidden="true"
 					></span>
 				}
 			</li>
 		}
 	</ol>
+</ng-template>
+
+<!-- The marker, title and status shared by the interactive and the read-only track step. -->
+<ng-template #trackStepBodyTpt let-step="step" let-i="i">
+	<span class="hub-stepper__track-marker" aria-hidden="true">
+		<span class="hub-stepper__track-number">{{ i + 1 }}</span>
+		@if (isTrackDone(i)) {
+			<svg class="hub-stepper__track-tick" viewBox="0 0 16 16" focusable="false">
+				<path
+					d="M3.5 8.5l3 3 6-6"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.4"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
+		}
+	</span>
+	<span class="hub-stepper__track-title" [hubOverflowTooltip]="step.title() ?? 'Step ' + (i + 1)">{{
+		step.title() ?? 'Step ' + (i + 1)
+	}}</span>
+	@if (isTrackDone(i)) {
+		<span class="hub-stepper__track-status">{{ inOrderLabel() ?? ('IN_ORDER' | translate | ucfirst) }}</span>
+	}
 </ng-template>
 <!-- end:track-nav -->

@@ -12,7 +12,13 @@ import { StepperComponent } from './stepper.component';
 	standalone: true,
 	imports: [StepperComponent, StepComponent],
 	template: `
-		<hub-stepper #stepper nav="track" [beforeStepChange]="guard()">
+		<hub-stepper
+			#stepper
+			nav="track"
+			[beforeStepChange]="guard()"
+			[showControls]="showControls()"
+			[railReadonly]="railReadonly()"
+		>
 			<hub-step title="Account" [valid]="accountValid()">Account</hub-step>
 			<hub-step title="Address" [valid]="addressValid()" [disabled]="addressDisabled()">Address</hub-step>
 			<hub-step title="Payment" [valid]="paymentValid()">Payment</hub-step>
@@ -26,6 +32,8 @@ class TrackHostComponent {
 	readonly addressValid = signal<boolean | null>(null);
 	readonly paymentValid = signal<boolean | null>(null);
 	readonly addressDisabled = signal(false);
+	readonly showControls = signal(true);
+	readonly railReadonly = signal(false);
 
 	/** Replaced per test; `null` leaves the stepper ungated. */
 	readonly guard = signal<StepperStepChangeGuard | null>(null);
@@ -269,9 +277,11 @@ describe('StepperComponent — step order, the track rail and the change gate', 
 			expect(numbers).toEqual(['1', '2', '3', '4']);
 		});
 
-		it('ticks a step that is in order and no other', () => {
+		it('ticks a step that is in order once the user has left it, and no other', () => {
 			host.accountValid.set(true);
 			host.addressValid.set(false);
+			fixture.detectChanges();
+			stepper.goTo(1);
 			fixture.detectChanges();
 
 			const ticked = fixture.debugElement
@@ -280,6 +290,16 @@ describe('StepperComponent — step order, the track rail and the change gate', 
 
 			expect(ticked).toEqual([true, false, false, false]);
 			expect(fixture.debugElement.queryAll(By.css('.hub-stepper__track-tick')).length).toBe(1);
+		});
+
+		it('never paints the current step as completed, even when it is visited and stated valid', () => {
+			host.accountValid.set(true);
+			fixture.detectChanges();
+
+			expect(stepper.isInOrder(0)).toBe(true);
+			expect(fixture.debugElement.queryAll(By.css('.hub-stepper__track-tick')).length).toBe(0);
+			expect(fixture.debugElement.queryAll(By.css('.hub-stepper__track-connector--in-order')).length).toBe(0);
+			expect(fixture.debugElement.queryAll(By.css('.hub-stepper__track-status')).length).toBe(0);
 		});
 
 		it('disables the trigger of a step it will not let the user jump to', () => {
@@ -303,6 +323,58 @@ describe('StepperComponent — step order, the track rail and the change gate', 
 			fixture.detectChanges();
 
 			expect(stepper.currentIndex()).toBe(1);
+		});
+	});
+
+	describe('showControls', () => {
+		it('renders the controls row by default', () => {
+			expect(fixture.debugElement.query(By.css('.hub-stepper__controls'))).not.toBeNull();
+		});
+
+		it('removes the controls row when turned off', () => {
+			host.showControls.set(false);
+			fixture.detectChanges();
+
+			expect(fixture.debugElement.query(By.css('.hub-stepper__controls'))).toBeNull();
+		});
+	});
+
+	describe('railReadonly', () => {
+		beforeEach(() => {
+			host.railReadonly.set(true);
+			fixture.detectChanges();
+		});
+
+		it('draws the markers as plain elements: no button, no tab, no tab stop', () => {
+			const steps = fixture.debugElement.queryAll(By.css('.hub-stepper__track-step'));
+
+			expect(steps.length).toBe(4);
+			expect(fixture.debugElement.queryAll(By.css('.hub-stepper__track button, [role="tab"]')).length).toBe(0);
+			expect(fixture.debugElement.query(By.css('.hub-stepper__track')).nativeElement.getAttribute('role')).toBeNull();
+			steps.forEach((el) => expect((el.nativeElement as HTMLElement).hasAttribute('tabindex')).toBe(false));
+		});
+
+		it('still flags the current step for assistive technology', () => {
+			const current = fixture.debugElement.query(By.css('.hub-stepper__track-step--current'));
+
+			expect((current.nativeElement as HTMLElement).getAttribute('aria-current')).toBe('step');
+		});
+
+		it('does not change step when a marker is clicked', () => {
+			host.accountValid.set(true);
+			fixture.detectChanges();
+
+			(fixture.debugElement.queryAll(By.css('.hub-stepper__track-step'))[1].nativeElement as HTMLElement).click();
+			fixture.detectChanges();
+
+			expect(stepper.currentIndex()).toBe(0);
+		});
+
+		it('keeps the panel from pointing at a tab that no longer exists', () => {
+			const panel = fixture.debugElement.query(By.css('.hub-stepper__content-panel')).nativeElement as HTMLElement;
+
+			expect(panel.getAttribute('role')).toBeNull();
+			expect(panel.getAttribute('aria-labelledby')).toBeNull();
 		});
 	});
 

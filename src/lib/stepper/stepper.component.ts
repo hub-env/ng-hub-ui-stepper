@@ -172,6 +172,23 @@ export class StepperComponent implements AfterContentInit, OnDestroy {
 	readonly nav = input<StepperNavVariant>('pills');
 
 	/**
+	 * Whether the built-in previous / next / submit row is rendered. Turn it off when the steps
+	 * bring their own buttons: the row is removed from the DOM, so no empty control strip is left
+	 * to take up the grid gap. Projected `previousButton` / `nextButton` / `submitButton` live in
+	 * that row too, so they go with it. Defaults to `true`.
+	 */
+	readonly showControls = input(true);
+
+	/**
+	 * Makes the `nav="track"` rail a progress indicator rather than a control: the markers become
+	 * plain elements with no tab stop, no click and no hover affordance, and the rail drops its
+	 * `tablist` role (a tab that cannot be activated would mislead assistive technology).
+	 * Navigation is then entirely up to the buttons the steps bring, or `goTo`. Ignored by the
+	 * pills rail. Defaults to `false`.
+	 */
+	readonly railReadonly = input(false);
+
+	/**
 	 * Label announced on a track marker that is in order, alongside the step title.
 	 * Falls back to the translated `IN_ORDER` key.
 	 */
@@ -267,6 +284,21 @@ export class StepperComponent implements AfterContentInit, OnDestroy {
 	 */
 	isRtl(): boolean {
 		return this.options()?.rtl ?? false;
+	}
+
+	/** Whether the track rail is drawn as a non-interactive progress indicator. */
+	protected readonly trackReadonly = computed(() => this.nav() === 'track' && this.railReadonly());
+
+	/**
+	 * Returns whether the track paints the completed mark on a step. The step being worked on
+	 * never does: it counts as `inOrder` the moment it is visited (so the forward-jump rule can
+	 * reason about it), but "completed" there would announce a step the user has not left yet.
+	 *
+	 * @param index Step index.
+	 * @returns `true` when the step is in order and is not the current one.
+	 */
+	protected isTrackDone(index: number): boolean {
+		return index !== this.currentIndex() && this.isInOrder(index);
 	}
 
 	/**

@@ -93,6 +93,9 @@
 	grid-template-rows: auto 1fr auto;
 	gap: var(--hub-stepper-gap);
 	width: 100%;
+	/* Lets the track rail ask how wide the stepper is rather than the viewport: a stepper in a
+	   narrow column needs the compact rail as much as a phone does. */
+	container: hub-stepper / inline-size;
 }
 
 /* Default layout places nav, content and footer in vertical order. */
@@ -471,6 +474,11 @@ $hub-stepper-blocks: 'hub-stepper', 'stepper';
 		cursor: not-allowed;
 		opacity: var(--hub-stepper-disabled-opacity);
 	}
+
+	/* Read-only rail: a plain element, so it shows no pointer and takes no hover. */
+	&--readonly {
+		cursor: default;
+	}
 }
 
 /* The marker is the positioning context of the tick, which is why it is
@@ -579,4 +587,30 @@ $hub-stepper-blocks: 'hub-stepper', 'stepper';
 	min-inline-size: 0;
 	margin-inline: calc(var(--hub-stepper-track-marker-size) / 2);
 	margin-block: 0;
+}
+
+/* Narrow stepper: the markers stay and only the current step keeps a visible label, so the track
+   fits without a horizontal scroll. The other titles are clipped rather than `display: none`, so a
+   screen reader still hears which step each marker is. */
+@container hub-stepper (max-width: 30rem) {
+	:host(:not(.hub-stepper--layout-sidebar)) .hub-stepper__track {
+		min-width: 0;
+	}
+
+	:host(:not(.hub-stepper--layout-sidebar)) .hub-stepper__track-connector {
+		min-inline-size: 0;
+		margin-inline: var(--hub-ref-space-1, 0.25rem);
+	}
+
+	:host(:not(.hub-stepper--layout-sidebar))
+		.hub-stepper__track-step:not(.hub-stepper__track-step--current)
+		.hub-stepper__track-title {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
 }

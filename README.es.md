@@ -8,7 +8,7 @@
 Un componente de stepper (pasos) flexible, personalizable y accesible para Angular 21+. Ideal para formularios de varios pasos, asistentes y experiencias de usuario guiadas, con un enfoque en la experiencia del desarrollador y los estándares modernos.
 
 > [!IMPORTANT]
-> La versión `22.12.3` está pensada para **Angular 22** y usa la arquitectura de **Signals** común a `ng-hub-ui`.
+> La versión `22.13.0` está pensada para **Angular 22** y usa la arquitectura de **Signals** común a `ng-hub-ui`.
 
 ## Documentación y ejemplos en vivo
 
@@ -323,6 +323,8 @@ rechazar. Es el mismo contrato que `ng-hub-ui-portal` da a `beforeDismiss`.
 | `truncateTitles` | `boolean` | `false` | Recorta cada título del riel a `--hub-stepper-nav-title-max-width` (por defecto `12rem`) y muestra el texto completo como tooltip cuando se desborda. |
 | `railLabel` | `string` | `'Steps'` | Nombre accesible del `tablist` del riel de pasos. |
 | `nav` | `'pills' \| 'track'` | `'pills'` | Qué riel se dibuja. `'track'` pinta el riel en línea y condiciona el salto hacia delante a que los pasos intermedios estén en orden. |
+| `showControls` | `boolean` | `true` | Renderiza la fila integrada de anterior / siguiente / enviar. Ponlo a `false` cuando los pasos traen sus propios botones: la fila se elimina del DOM, incluidos los `previousButton` / `nextButton` / `submitButton` proyectados. |
+| `railReadonly` | `boolean` | `false` | Con `nav="track"`, dibuja el riel como un indicador de progreso: los marcadores son elementos planos sin parada de tabulación, clic ni indicio de interacción al pasar el ratón, y el riel pierde su rol `tablist`. Lo ignora el riel de pastillas. |
 | `inOrderLabel` | `string \| null` | `null` | Sobrescribe el estado que un lector de pantalla anuncia en un marcador marcado del riel en línea. Mientras sea `null` se usa la etiqueta traducida `IN_ORDER`. |
 | `beforeStepChange` | `StepperStepChangeGuard \| null` | `null` | Se consulta antes de que cambie el paso activo, con el stepper aún en el paso que se abandona. Devolver `false`, una promesa que resuelve a `false` o una promesa rechazada cancela el movimiento. |
 | `options` | `StepperOptions` | `{}` | Configuración visual y de diseño. |
