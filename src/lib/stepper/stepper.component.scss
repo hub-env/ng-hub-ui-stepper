@@ -1,4 +1,5 @@
-:host {
+// Zero specificity, so `hub-stepper { --hub-…: … }` in the host application wins over these defaults.
+:where(:host) {
 	/* Default design tokens for the stepper component. */
 	/* Semantic accent — drives the active step pill + next/submit controls.
 	   Defaults to primary; a `variant` re-bases it (see @each at the end). */
@@ -83,7 +84,9 @@
 	--hub-stepper-animation-duration: var(--hub-sys-transition-duration-base, 260ms);
 	--hub-stepper-animation-easing: var(--hub-sys-transition-timing-function-base, ease);
 	--hub-stepper-animation-distance: var(--hub-ref-space-4, 1.5rem);
+}
 
+:host {
 	display: grid;
 	grid-template-columns: 1fr;
 	grid-template-areas:
